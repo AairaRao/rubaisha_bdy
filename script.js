@@ -149,45 +149,27 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Music button
+    // Music - A Diva Birthday (play on load, toggle with button)
     const btn = document.getElementById('musicBtn');
-    let ctx = null;
-    let playing = false;
+    const audio = new Audio('A Diva Birthday.mp3');
+    audio.loop = true;
 
-    const MELODY = [
-        [262,250],[262,250],[294,500],[262,500],[349,500],[330,1000],
-        [262,250],[262,250],[294,500],[262,500],[392,500],[349,1000],
-        [262,250],[262,250],[523,500],[440,500],[349,500],[330,500],[294,1000],
-        [466,250],[466,250],[440,500],[349,500],[392,500],[349,1000]
-    ];
-
-    function play() {
-        if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-        if (ctx.state === 'suspended') ctx.resume();
-        const gain = ctx.createGain();
-        gain.gain.value = 0.25;
-        gain.connect(ctx.destination);
-        let t = ctx.currentTime;
-        MELODY.forEach(([f, d]) => {
-            const o = ctx.createOscillator();
-            o.type = 'sine';
-            o.frequency.value = f;
-            o.connect(gain);
-            o.start(t);
-            o.stop(t + d/1000);
-            t += d/1000 + 0.05;
-        });
-        setTimeout(() => {
-            playing = false;
+    function toggleMusic() {
+        if (audio.paused) {
+            audio.play().catch(() => {});
+            btn.classList.add('playing');
+        } else {
+            audio.pause();
             btn.classList.remove('playing');
-        }, (t - ctx.currentTime) * 1000 + 400);
+        }
     }
 
-    btn.addEventListener('click', () => {
-        if (!playing) {
-            playing = true;
-            play();
-            btn.classList.add('playing');
-        }
+    btn.addEventListener('click', toggleMusic);
+
+    // Auto-play when page loads (browsers may block until user interacts)
+    audio.play().then(() => {
+        btn.classList.add('playing');
+    }).catch(() => {
+        btn.classList.remove('playing');
     });
 });
